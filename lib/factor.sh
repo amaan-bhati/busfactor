@@ -23,6 +23,17 @@ bf_rank_awk() {
   '
 }
 
+# Uses the Rust ranker when it is built or on PATH, otherwise awk.
 bf_rank() {
-  bf_rank_awk
+  local bin=""
+  if [ -x "$BF_ROOT/rust/target/release/bf-rank" ]; then
+    bin="$BF_ROOT/rust/target/release/bf-rank"
+  elif command -v bf-rank >/dev/null 2>&1; then
+    bin="$(command -v bf-rank)"
+  fi
+  if [ -n "$bin" ] && [ -z "${BF_NO_RUST:-}" ]; then
+    "$bin" "$BF_THRESHOLD"
+  else
+    bf_rank_awk
+  fi
 }
