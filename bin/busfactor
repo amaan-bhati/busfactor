@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# busfactor: how many people can a repo lose before nobody knows the code?
+set -euo pipefail
+
+# Resolve the install dir even when bin/busfactor is a symlink.
+src="${BASH_SOURCE[0]}"
+while [ -L "$src" ]; do
+  dir="$(cd -P "$(dirname "$src")" && pwd)"
+  src="$(readlink "$src")"
+  case "$src" in /*) ;; *) src="$dir/$src" ;; esac
+done
+BF_ROOT="$(cd -P "$(dirname "$src")/.." && pwd)"
+
+for f in "$BF_ROOT"/lib/*.sh; do
+  # shellcheck source=/dev/null
+  . "$f"
+done
+
+usage() {
+  cat <<USAGE
+busfactor $BF_VERSION
+How many people can your repo lose before nobody understands the code?
+
+Usage: busfactor [options]
+
+Options:
+  -C <dir>            Run on the git repo at <dir> (default: current dir)
+  -s, --since <date>  Only count history after <date> (e.g. "1 year ago")
+  -p, --path <path>   Only count changes under <path>
+  -t, --threshold <n> Share of the code the top authors must own (default: 50)
+  -n, --top <n>       Authors to show in the table (default: 10)
+  -f, --files         List files only one person has touched
+  -j, --json          Print JSON instead of a table
+  -h, --help          Show this help
+  -V, --version       Show the version
+USAGE
+}
+
+BF_REPO="."
+BF_SINCE=""
+BF_PATH=""
+BF_THRESHOLD=50
+BF_TOP=10
+BF_FILES=0
+BF_JSON=0
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -C) BF_REPO="${2:?-C needs a directory}"; shift 2 ;;
+    -s|--since) BF_SINCE="${2:?--since needs a date}"; shift 2 ;;
+    -p|--path) BF_PATH="${2:?--path needs a path}"; shift 2 ;;
+    -t|--threshold) BF_THRESHOLD="${2:?--threshold needs a number}"; shift 2 ;;
+    -n|--top) BF_TOP="${2:?--top needs a number}"; shift 2 ;;
+    -f|--files) BF_FILES=1; shift ;;
+    -j|--json) BF_JSON=1; shift ;;
+    -h|--help) usage; exit 0 ;;
+    -V|--version) echo "busfactor $BF_VERSION"; exit 0 ;;
+    *) usage >&2; bf_die "unknown option: $1" ;;
+  esac
+done
+
+case "$BF_THRESHOLD" in ''|*[!0-9]*) bf_die "--threshold must be a whole number" ;; esac
+case "$BF_TOP" in ''|*[!0-9]*) bf_die "--top must be a whole number" ;; esac
+[ "$BF_THRESHOLD" -ge 1 ] && [ "$BF_THRESHOLD" -le 100 ] || bf_die "--threshold must be 1-100"
+
+bf_need git
+git -C "$BF_REPO" rev-parse --git-dir >/dev/null 2>&1 || bf_die "not a git repo: $BF_REPO"
+
+if declare -F bf_main >/dev/null; then
+  bf_main
+else
+  echo "busfactor: analysis not wired up yet"
+fi
