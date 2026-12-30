@@ -1,0 +1,5 @@
+/target
+rust/target
+*.log
+.DS_Store
+.env
