@@ -4,7 +4,7 @@
 
 # Prints raw "@author" / numstat lines for the selected history.
 bf_history() {
-  local args=(log --no-merges --numstat --format='@%aN')
+  local args=(log --no-merges --no-renames --numstat --format='@%aN')
   [ -n "$BF_SINCE" ] && args+=(--since="$BF_SINCE")
   args+=(--)
   [ -n "$BF_PATH" ] && args+=("$BF_PATH")

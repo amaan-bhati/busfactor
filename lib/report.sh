@@ -51,5 +51,11 @@ bf_main() {
   BF_TMP="$(mktemp)"
   trap 'rm -f "$BF_TMP"' EXIT
   bf_ownership | bf_rank >"$BF_TMP"
-  if [ "$BF_JSON" -eq 1 ]; then bf_report_json "$BF_TMP"; else bf_report_table "$BF_TMP"; fi
+  if [ "$BF_JSON" -eq 1 ]; then
+    bf_report_json "$BF_TMP"
+  else
+    bf_report_table "$BF_TMP"
+    [ "$BF_FILES" -eq 1 ] && bf_report_files
+  fi
+  return 0
 }
