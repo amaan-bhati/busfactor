@@ -20,6 +20,3 @@ bf_ownership() {
   ' | sort -t$'\t' -k1,1nr -k2,2
 }
 
-bf_main() {
-  bf_ownership
-}

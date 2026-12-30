@@ -1,0 +1,28 @@
+# shellcheck shell=bash
+# Bus factor: the fewest authors whose combined lines reach the threshold.
+
+# Reads "lines<TAB>author" (sorted, biggest first) on stdin.
+# Prints "factor<TAB>authors<TAB>total" then "lines<TAB>pct<TAB>cumpct<TAB>author" rows.
+bf_rank_awk() {
+  awk -F'\t' -v t="$BF_THRESHOLD" '
+    { n++; l[n] = $1; a[n] = $2; total += $1 }
+    END {
+      if (n == 0) { printf "0\t0\t0\n"; exit }
+      cum = 0; factor = 0
+      for (i = 1; i <= n; i++) {
+        cum += l[i]
+        if (!factor && cum * 100 >= t * total) factor = i
+      }
+      printf "%d\t%d\t%d\n", factor, n, total
+      cum = 0
+      for (i = 1; i <= n; i++) {
+        cum += l[i]
+        printf "%d\t%.1f\t%.1f\t%s\n", l[i], l[i] * 100 / total, cum * 100 / total, a[i]
+      }
+    }
+  '
+}
+
+bf_rank() {
+  bf_rank_awk
+}
