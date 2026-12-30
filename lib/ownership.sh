@@ -4,6 +4,7 @@
 
 # Prints raw "@author" / numstat lines for the selected history.
 bf_history() {
+  git -C "$BF_REPO" rev-parse --verify -q HEAD >/dev/null || return 0
   local args=(log --no-merges --no-renames --numstat --format='@%aN')
   [ -n "$BF_SINCE" ] && args+=(--since="$BF_SINCE")
   args+=(--)
